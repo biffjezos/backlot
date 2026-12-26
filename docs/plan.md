@@ -61,6 +61,29 @@ Gaps are filled in step E, before the user touches anything, so hiding or moving
 
 Hand-made mock-ups: masks outlined by hand, walls behind objects plain colour, object backsides not modelled.
 
+## Verify and correct (proposed, with M10)
+Every guess is temporary. Frames, masks and user edits are stored from the start (M5), and the scene is rebuilt from them.
+
+1. Find the new frame's camera from fixed points (corners, mantel). Skip frames that cannot be placed reliably.
+2. Render the current scene from that camera.
+3. Compare with the real frame: outlines, colours, depth.
+4. Update only the affected objects and keep an undo entry.
+
+| Conflict | Result |
+|---|---|
+| Frame vs guess | Frame wins if the view is clear; an unclear view only lowers confidence |
+| User correction vs frame | Ask the user |
+| Frame vs frame | Check for movement or changed light; if unclear, ask |
+
+### Example: the lamp is part of the picture (hypothetical, hand-made)
+![Current guess](img/11-lamp-guess.png)
+
+![Simulated later frame](img/12-later-frame.png)
+
+The two masks are merged, the lamp object is removed, newly seen pixels replace guesses, the rest between is guessed again, and the wall behind is updated.
+
+![Merged picture](img/13-merged.png)
+
 ## Decided by the owner
 - Separate app, reusing the hmmly-* core libraries.
 - Input: one single frame.
@@ -76,12 +99,12 @@ Hand-made mock-ups: masks outlined by hand, walls behind objects plain colour, o
 | M2 | Feasibility test | 3 frames of one room with known dimensions, no app code; compare depth only, LLM only and both (hybrid) | Wall length error and found doors/windows meet limits set beforehand |
 | M3 | Vision engine in hmmly-ml | Move fsd-17 `crates/nn` to hmmly-ml; run the segmentation network | Depth and segmentation run from hmmly-ml |
 | M4 | Clay room | Upload frame, walls/doors/windows in clay, orbit/pan/zoom | A test frame gives a viewable room |
-| M5 | Room correction | Drag or rotate walls, enter one known length, save frame, suggestion and final walls | Corrections are stored |
+| M5 | Room correction | Drag or rotate walls, enter one known length, save frame, masks, suggestion and final walls | Corrections are stored |
 | M6 | Room dimension learning | Small network trains on corrections in the background | Beats the uncorrected suggestion on held-out rooms |
 | M7 | Wall texturing | Separate objects from walls, then movie pixels onto walls, floor, ceiling, doors, windows; a generative model estimates hidden and unseen parts | To be defined |
 | M8 | Objects | Segment objects, make each a 3D model, texture it from movie pixels plus estimated pixels, hide or replace | To be defined |
 | M9 | Lights and shadows | Generated lighting | To be defined |
-| M10 | Video input | A movie clip instead of one frame | To be defined |
+| M10 | Video input | A movie clip instead of one frame; verify and correct earlier guesses | To be defined |
 
 ## Pipeline for M2 to M4 (not tested)
 | Step | What | Source |
