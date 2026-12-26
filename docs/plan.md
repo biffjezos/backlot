@@ -24,6 +24,17 @@ Dimensions were judged by eye and the hidden areas outlined by hand; no model pr
 ### 3. Frame pixels on back wall and fireplace; rough colours on the mannequins
 ![Textured room](img/3-textured-room.png)
 
+### 4. Gaps in pictures and fireplace filled (mirroring and simple inpainting, guessed)
+![Filled gaps](img/4-filled-gaps.png)
+
+### 5. Filled pieces placed back in the room
+![Room with filled gaps](img/5-room-filled.png)
+
+### 6. Future step: estimated view from behind the man (hand-drawn)
+![Over the shoulder](img/6-over-shoulder.png)
+
+Steps 4 to 6 show the aim. No generative model was used; the centre picture shows that simple filling cannot invent missing content.
+
 ## Decided by the owner
 - Separate app, reusing the hmmly-* core libraries.
 - Input: one single frame.
