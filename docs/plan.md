@@ -35,6 +35,32 @@ Dimensions were judged by eye and the hidden areas outlined by hand; no model pr
 
 Steps 4 to 6 show the aim. No generative model was used; the centre picture shows that simple filling cannot invent missing content.
 
+## Processing order (per frame, proposed)
+| Step | What | Milestone |
+|---|---|---|
+| A | Read the frame | M4 |
+| B | Segment every object, static and moving, one mask each | masks M3/M4, separate objects M7 |
+| C | Depth and room fitting, using only unobstructed wall and floor | M4 to M6 |
+| D | Texture seen pixels, each object and wall separately | M7 |
+| E | Guess what was never seen: the whole wall behind each object, and each object's hidden parts and backside | M7, M8 |
+| F | Hide, move or replace | M8 |
+
+Gaps are filled in step E, before the user touches anything, so hiding or moving only reveals what is already there. Shadows and light changes would still need updating (M9).
+
+### 7. Segmented objects
+![Segmented objects](img/7-segmented.png)
+
+### 8. Independent objects (hatched = guessed)
+![Independent objects](img/8-independent.png)
+
+### 9. People and centre picture hidden (dashed = revealed area)
+![Hidden objects](img/9-hidden.png)
+
+### 10. Fireplace, poster and people moved
+![Moved objects](img/10-moved.png)
+
+Hand-made mock-ups: masks outlined by hand, walls behind objects plain colour, object backsides not modelled.
+
 ## Decided by the owner
 - Separate app, reusing the hmmly-* core libraries.
 - Input: one single frame.
@@ -52,7 +78,7 @@ Steps 4 to 6 show the aim. No generative model was used; the centre picture show
 | M4 | Clay room | Upload frame, walls/doors/windows in clay, orbit/pan/zoom | A test frame gives a viewable room |
 | M5 | Room correction | Drag or rotate walls, enter one known length, save frame, suggestion and final walls | Corrections are stored |
 | M6 | Room dimension learning | Small network trains on corrections in the background | Beats the uncorrected suggestion on held-out rooms |
-| M7 | Wall texturing | Movie pixels onto walls, floor, ceiling, doors, windows; a generative model estimates hidden and unseen parts | To be defined |
+| M7 | Wall texturing | Separate objects from walls, then movie pixels onto walls, floor, ceiling, doors, windows; a generative model estimates hidden and unseen parts | To be defined |
 | M8 | Objects | Segment objects, make each a 3D model, texture it from movie pixels plus estimated pixels, hide or replace | To be defined |
 | M9 | Lights and shadows | Generated lighting | To be defined |
 | M10 | Video input | A movie clip instead of one frame | To be defined |
