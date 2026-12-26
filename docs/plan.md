@@ -149,3 +149,29 @@ Generated people stay dressed as in the film.
 - Limits: one picture does not show the whole room, so unseen walls are assumed; fully hidden doors or windows are not invented.
 - M6: the big depth model stays unchanged. Walls moved by eye are only estimates. Keep measured rooms out of training. Likely needs hundreds of rooms or more to generalize (estimate, not tested); computer-generated rooms could give a head start.
 - Queue: fsd-17 work is queued after fahrstuhlmusik and owner tests; whether that applies to Backlot is for the gate.
+
+## Sources per step
+Checked on 26 Dec 2026 from search excerpts and abstracts, not full papers. These are arXiv papers; peer review was not checked for each. None has been tested in Backlot, and licences were not checked.
+
+| Step | Source | What it backs |
+|---|---|---|
+| Whole idea | [Film2World](https://arxiv.org/abs/2612.16144) | A shared 3D world from multi-shot film clips; closest to the goal |
+| Whole idea | [MAVE](https://arxiv.org/abs/2611.22464) | Editable 3D blockouts from film shots |
+| B Segmentation | [SAM 2](https://arxiv.org/abs/2408.00714) | Promptable masks in images and video |
+| C Depth | [Depth Anything V2](https://arxiv.org/abs/2406.09414) | Depth from one picture, with metric versions |
+| C Walls | [PlaneRCNN](https://arxiv.org/abs/1812.04072), [Render-and-Compare room layout](https://arxiv.org/abs/2001.02149) | Planes and room layout from one view |
+| C LLM estimates | [Thinking in Space](https://arxiv.org/abs/2412.14171), [ReVSI](https://arxiv.org/abs/2604.24300) | Multimodal LLM spatial skill was below human level; the benchmark itself has been questioned |
+| M5 Correction | [Human-in-the-loop layout corrections](https://arxiv.org/abs/2503.11806) | User marks local errors, a model fixes them |
+| M6 Scale | [Test-time adaptation for metric depth](https://arxiv.org/abs/2412.14103) | A few known distances can rescale depth without fine-tuning |
+| D, E Texture | [SceneTex](https://arxiv.org/abs/2311.17261) | Generated textures for indoor scenes |
+| E Fill gaps | [LaMa](https://arxiv.org/abs/2109.07161) | Filling large holes in images |
+| E Hidden object parts | [Amodal3R](https://arxiv.org/abs/2503.13439), [SAM 3D](https://arxiv.org/abs/2511.16624) | 3D objects from partly hidden views |
+| E Back of people | [SiTH](https://arxiv.org/abs/2311.15855) | Guesses the back view of a clothed person |
+| E Whole pipeline | [3D-RE-GEN](https://arxiv.org/abs/2512.17459) | One image to separate textured objects and background |
+| F Hide or move | [GeoRemover](https://arxiv.org/abs/2509.18538) | Removing objects with their shadows and reflections |
+| M9 Lights | [Editable indoor lighting](https://arxiv.org/abs/2211.03928) | Editable light estimate from one picture |
+| M10 Camera | [MegaSaM](https://arxiv.org/abs/2412.04463), [ORBIT++](https://arxiv.org/abs/2608.22039) | Camera tracking in dynamic video, and how often methods fail |
+| M10 Across shots | [3D humans and environments in TV shows](https://arxiv.org/abs/2207.14279) | Combining many shots of one set |
+| Verify and correct | [ConceptGraphs](https://arxiv.org/abs/2309.16650), [VERA-3D](https://arxiv.org/abs/2612.19952) | Merging object records; when to revise them |
+
+Open: no source was searched for projecting seen pixels onto surfaces (step D), and the conflict rules and surface tags are our own design. For M6, start with rescaling from a known length before training anything.
