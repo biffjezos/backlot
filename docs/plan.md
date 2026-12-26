@@ -1,0 +1,91 @@
+# Backlot: plan (26 Dec 2026)
+
+## Goal
+Build an app, based on fsd-17, that turns a movie scene into a 3D scene:
+
+- The user uploads a movie scene.
+- The app creates a 3D scene from it, fills the missing parts and estimates the room dimensions.
+- Generative AI adds objects, lights and shadows.
+- The user can turn the camera, pan and zoom.
+- Objects are segmented and can be hidden and/or replaced.
+- Walls, objects and all items are textured with the movie's own pixels; unseen parts are estimated by the models (after clay).
+
+Focus: perfect this in a limited spatial room, to make it easier for the AI. Some parts already exist in fsd-17; hmmly-* core libraries are reused.
+
+## Workflow example (one movie frame, hand-made mock-up)
+Dimensions were judged by eye and the hidden areas outlined by hand; no model produced these. Plain colour on walls marks what the frame does not show.
+
+### 1. Input frame (faded areas hide the walls behind them)
+![Input frame](img/1-input-frame.png)
+
+### 2. Clay room with two mannequins and a scale
+![Clay room](img/2-clay-room.png)
+
+### 3. Frame pixels on back wall and fireplace; rough colours on the mannequins
+![Textured room](img/3-textured-room.png)
+
+## Decided by the owner
+- Separate app, reusing the hmmly-* core libraries.
+- Input: one single frame.
+- Rust only. hmmly-ml and hmmly-media crates must be used where possible; missing functionality is added to those libraries.
+- Backend on vast.ai. 32 GB GPU available to rent, smaller preferred. No real time needed.
+- First prototype: room shell only (straight walls, windows, doors) in plain clay colour. No static or moving objects.
+- Room dimension learning is its own milestone.
+
+## Milestones (in order; numbering and order proposed)
+| No. | Name | Content | Done when |
+|---|---|---|---|
+| M1 | Setup and approval | Gate (rg): new `backlot` repo, place in the queue, engine move | Gate has decided |
+| M2 | Feasibility test | 3 frames of one room with known dimensions, no app code; compare depth only, LLM only and both (hybrid) | Wall length error and found doors/windows meet limits set beforehand |
+| M3 | Vision engine in hmmly-ml | Move fsd-17 `crates/nn` to hmmly-ml; run the segmentation network | Depth and segmentation run from hmmly-ml |
+| M4 | Clay room | Upload frame, walls/doors/windows in clay, orbit/pan/zoom | A test frame gives a viewable room |
+| M5 | Room correction | Drag or rotate walls, enter one known length, save frame, suggestion and final walls | Corrections are stored |
+| M6 | Room dimension learning | Small network trains on corrections in the background | Beats the uncorrected suggestion on held-out rooms |
+| M7 | Wall texturing | Movie pixels onto walls, floor, ceiling, doors, windows; a generative model estimates hidden and unseen parts | To be defined |
+| M8 | Objects | Segment objects, make each a 3D model, texture it from movie pixels plus estimated pixels, hide or replace | To be defined |
+| M9 | Lights and shadows | Generated lighting | To be defined |
+| M10 | Video input | A movie clip instead of one frame | To be defined |
+
+## Pipeline for M2 to M4 (not tested)
+| Step | What | Source |
+|---|---|---|
+| 1 | Decode picture, resize | hmmly-image |
+| 2 | Metric depth | Depth Anything V2 indoor (in fsd-17) |
+| 3 | Label wall, floor, ceiling, door, window | ADE20K segmentation network (new) |
+| 4 | Fit floor, ceiling, walls at right angles; extend behind objects; close the room | new, plain geometry |
+| 5 | Doors and windows as rectangles on the wall planes | new, plain geometry |
+| 6 | Clay render, orbit / pan / zoom | fsd-17 WebGPU renderer; pan to add |
+
+No generative model for images or 3D is needed up to M6.
+
+## Hybrid estimation (LLM + geometry)
+| Task | Done by |
+|---|---|
+| Name walls, mantel, posters | LLM and segmentation |
+| Scale clues (mantel, person, door height) | LLM |
+| Position of walls and camera | Depth and plane fitting, then user correction |
+| Unseen layout, window, door, period style | LLM, tagged as guessed |
+| Same corner across shots | LLM proposes, geometry checks |
+
+- The multimodal LLM (e.g. Claude) does not measure alone: its coordinate outputs are approximate.
+- Claude does not generate images; textures and 3D models for missing objects need a separate generator (in hmmly-ml, later).
+- Frames would leave the server for an outside API.
+
+## Surface tags
+| Tag | Source |
+|---|---|
+| Seen | movie pixels |
+| Corrected | set by the user |
+| Guessed | LLM or generator |
+
+The room improves as more frames arrive: movie pixels replace guesses, never the other way round.
+
+Generated people stay dressed as in the film.
+
+## Notes
+- Texturing: fsd-17 already colours its surfaces with camera pixels; reusing that on flat walls and 3D object models still has to be built (not tested).
+- Libraries: changes are made by the library agents, not the app. hmmly-ml currently has transformer and audio models only; M6 training would be added there.
+- Licence: NVIDIA SegFormer ADE20K weights are non-commercial, avoid. This may also concern the Cityscapes SegFormer in fsd-17 (not checked). Candidate: openmmlab/upernet-convnext-tiny (listed as MIT). ADE20K images are research-only; what that means for trained weights is unsettled.
+- Limits: one picture does not show the whole room, so unseen walls are assumed; fully hidden doors or windows are not invented.
+- M6: the big depth model stays unchanged. Walls moved by eye are only estimates. Keep measured rooms out of training. Likely needs hundreds of rooms or more to generalize (estimate, not tested); computer-generated rooms could give a head start.
+- Queue: fsd-17 work is queued after fahrstuhlmusik and owner tests; whether that applies to Backlot is for the gate.
