@@ -91,15 +91,16 @@ The two masks are merged, the lamp object is removed, newly seen pixels replace 
 - Backend on vast.ai. 32 GB GPU available to rent, smaller preferred. No real time needed.
 - First prototype: room shell only (straight walls, windows, doors) in plain clay colour. No static or moving objects.
 - Room dimension learning is its own milestone.
+- The app works from a plain image or video. No extra sensors, professional equipment or measured data.
 
 ## Milestones (in order; numbering and order proposed)
 | No. | Name | Content | Done when |
 |---|---|---|---|
 | M1 | Setup and approval | Gate (rg): new `backlot` repo, place in the queue, engine move | Gate has decided |
-| M2 | Feasibility test | 3 frames of one room with known dimensions, no app code; compare depth only, LLM only and both (hybrid) | Wall length error and found doors/windows meet limits set beforehand |
+| M2 | Feasibility test | 3 frames of one room with known dimensions, no app code; compare depth only, LLM only and both (hybrid). Known dimensions only grade the test; the app never gets them | Wall length error and found doors/windows meet limits set beforehand |
 | M3 | Vision engine in hmmly-ml | Move fsd-17 `crates/nn` to hmmly-ml; run the segmentation network | Depth and segmentation run from hmmly-ml |
 | M4 | Clay room | Upload frame, walls/doors/windows in clay, orbit/pan/zoom | A test frame gives a viewable room |
-| M5 | Room correction | Drag or rotate walls, enter one known length, save frame, masks, suggestion and final walls | Corrections are stored |
+| M5 | Room correction | Drag or rotate walls, save frame, masks, suggestion and final walls | Corrections are stored |
 | M6 | Room dimension learning | Small network trains on corrections in the background | Beats the uncorrected suggestion on held-out rooms |
 | M7 | Wall texturing | Separate objects from walls, then movie pixels onto walls, floor, ceiling, doors, windows; a generative model estimates hidden and unseen parts | To be defined |
 | M8 | Objects | Segment objects, make each a 3D model, texture it from movie pixels plus estimated pixels, hide or replace | To be defined |
@@ -162,7 +163,7 @@ Checked on 26 Dec 2026 from search excerpts and abstracts, not full papers. Thes
 | C Walls | [PlaneRCNN](https://arxiv.org/abs/1812.04072), [Render-and-Compare room layout](https://arxiv.org/abs/2001.02149) | Planes and room layout from one view |
 | C LLM estimates | [Thinking in Space](https://arxiv.org/abs/2412.14171), [ReVSI](https://arxiv.org/abs/2604.24300) | Multimodal LLM spatial skill was below human level; the benchmark itself has been questioned |
 | M5 Correction | [Human-in-the-loop layout corrections](https://arxiv.org/abs/2503.11806) | User marks local errors, a model fixes them |
-| M6 Scale | [Test-time adaptation for metric depth](https://arxiv.org/abs/2412.14103) | A few known distances can rescale depth without fine-tuning |
+| M6 Scale | [Test-time adaptation for metric depth](https://arxiv.org/abs/2412.14103) | Depth can be rescaled from a few points without fine-tuning; in Backlot they would have to come from the video itself |
 | D, E Texture | [SceneTex](https://arxiv.org/abs/2311.17261) | Generated textures for indoor scenes |
 | E Fill gaps | [LaMa](https://arxiv.org/abs/2109.07161) | Filling large holes in images |
 | E Hidden object parts | [Amodal3R](https://arxiv.org/abs/2503.13439), [SAM 3D](https://arxiv.org/abs/2511.16624) | 3D objects from partly hidden views |
@@ -174,4 +175,4 @@ Checked on 26 Dec 2026 from search excerpts and abstracts, not full papers. Thes
 | M10 Across shots | [3D humans and environments in TV shows](https://arxiv.org/abs/2207.14279) | Combining many shots of one set |
 | Verify and correct | [ConceptGraphs](https://arxiv.org/abs/2309.16650), [VERA-3D](https://arxiv.org/abs/2612.19952) | Merging object records; when to revise them |
 
-Open: no source was searched for projecting seen pixels onto surfaces (step D), and the conflict rules and surface tags are our own design. For M6, start with rescaling from a known length before training anything.
+Open: no source was searched for projecting seen pixels onto surfaces (step D), and the conflict rules and surface tags are our own design. Scale comes from things visible in the picture (door height, mantel, people), so it stays an estimate; M5 corrections by eye are optional.
